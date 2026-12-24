@@ -1,8 +1,8 @@
 node_modules/
-dist/
-client/dist/
-server/data/
-data/
+/dist/
+/client/dist/
+/server/data/
+/data/
 *.db
 *.db-shm
 *.db-wal

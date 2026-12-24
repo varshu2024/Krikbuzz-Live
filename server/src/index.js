@@ -35,7 +35,8 @@ export async function startServer(overrides = {}) {
   const server = http.createServer(app);
   wsHub = createWsHub({ server, db, eventBus, config });
 
-  await new Promise((resolve) => server.listen(config.port, resolve));
+  const host = overrides.host || process.env.HOST || '0.0.0.0';
+  await new Promise((resolve) => server.listen(config.port, host, resolve));
   const address = server.address();
   const actualPort = typeof address === 'object' && address ? address.port : config.port;
 

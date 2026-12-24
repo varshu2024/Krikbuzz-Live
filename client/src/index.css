@@ -1,0 +1,393 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-stadium: #060b12;
+  --bg-card: #0d1622;
+  --bg-panel: #121e2d;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --accent-live: #00e59b;
+  --accent-four: #f59e0b;
+  --accent-six: #38bdf8;
+  --accent-wicket: #ef4444;
+  --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html,
+body {
+  background-color: var(--bg-stadium);
+  font-family: var(--font-sans);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  position: relative;
+  background-image:
+    radial-gradient(ellipse 90% 48% at 50% -12%, rgba(0, 229, 155, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 96% 4%, rgba(56, 189, 248, 0.11), transparent 62%),
+    radial-gradient(ellipse 52% 40% at 2% 92%, rgba(239, 68, 68, 0.08), transparent 62%),
+    linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+/* Slow ambient floodlight beams behind the match centre */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20% -10% auto;
+  height: 55vh;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    conic-gradient(from 140deg at 18% 0%, transparent 0deg, rgba(0, 229, 155, 0.07) 18deg, transparent 36deg),
+    conic-gradient(from 195deg at 82% 0%, transparent 0deg, rgba(56, 189, 248, 0.07) 18deg, transparent 36deg);
+  filter: blur(28px);
+  animation: floodlight-sway 14s ease-in-out infinite alternate;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Glass broadcast card with crisp inner specular highlight */
+.stadium-card {
+  background: linear-gradient(165deg, rgba(16, 27, 42, 0.88) 0%, rgba(10, 17, 27, 0.94) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 14px 36px -18px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  transition: border-color 240ms var(--ease-smooth), box-shadow 240ms var(--ease-smooth);
+}
+
+.stadium-card:hover {
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+/* Tactile press utility */
+.btn-tactile {
+  transition:
+    transform 160ms var(--ease-spring),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    opacity 160ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Scrollbars */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.42);
+}
+
+/* Ambient keyframes */
+@keyframes floodlight-sway {
+  0% { transform: translateX(-2%) scale(1); opacity: 0.72; }
+  100% { transform: translateX(2%) scale(1.04); opacity: 1; }
+}
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.2); }
+}
+
+@keyframes radar-ring {
+  0% { transform: scale(0.9); opacity: 0.85; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.animate-live-dot {
+  animation: pulse-live 1.5s ease-in-out infinite;
+}
+
+.animate-radar-ring {
+  animation: radar-ring 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Scoreboard spring pop when score/wickets tick */
+@keyframes score-tick {
+  0% { transform: translateY(10px) scale(0.92); opacity: 0.55; filter: brightness(1.6); }
+  55% { transform: translateY(-2px) scale(1.06); opacity: 1; filter: brightness(1.25); }
+  100% { transform: translateY(0) scale(1); opacity: 1; filter: brightness(1); }
+}
+
+.animate-score-tick {
+  animation: score-tick 480ms var(--ease-spring);
+}
+
+/* Event impacts on Scoreboard */
+@keyframes wicket-shake {
+  0%, 100% { transform: translateX(0); }
+  14% { transform: translateX(-6px); }
+  28% { transform: translateX(6px); }
+  42% { transform: translateX(-4px); }
+  56% { transform: translateX(4px); }
+  72% { transform: translateX(-2px); }
+  86% { transform: translateX(2px); }
+}
+
+@keyframes flash-sweep {
+  0% { opacity: 0; transform: translateX(-110%) skewX(-18deg); }
+  25% { opacity: 0.75; }
+  100% { opacity: 0; transform: translateX(180%) skewX(-18deg); }
+}
+
+@keyframes ring-flash {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65), 0 18px 42px -12px rgba(239, 68, 68, 0.35); }
+  100% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0), 0 14px 36px -18px rgba(0, 0, 0, 0.85); }
+}
+
+@keyframes six-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7), 0 18px 44px -10px rgba(56, 189, 248, 0.45); }
+  100% { box-shadow: 0 0 0 18px rgba(56, 189, 248, 0), 0 14px 36px -18px rgba(0, 0, 0, 0.85); }
+}
+
+@keyframes four-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6), 0 18px 40px -12px rgba(245, 158, 11, 0.38); }
+  100% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0), 0 14px 36px -18px rgba(0, 0, 0, 0.85); }
+}
+
+.animate-event-wicket {
+  animation: wicket-shake 420ms ease-in-out, ring-flash 950ms var(--ease-smooth);
+}
+
+.animate-event-six {
+  animation: six-pulse 1050ms var(--ease-smooth);
+}
+
+.animate-event-four {
+  animation: four-pulse 900ms var(--ease-smooth);
+}
+
+.event-sweep-beam {
+  animation: flash-sweep 900ms var(--ease-smooth) forwards;
+}
+
+/* Progress bar animated sheen */
+@keyframes progress-sheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.progress-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: progress-sheen 2.4s ease-in-out infinite;
+}
+
+/* Spring pop for new ball ticker pills */
+@keyframes pill-pop {
+  0% { opacity: 0; transform: scale(0.35) rotate(-12deg); }
+  65% { opacity: 1; transform: scale(1.16) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.animate-pill-pop {
+  animation: pill-pop 420ms var(--ease-spring);
+}
+
+/* Smooth ball feed card entry + flash decay */
+@keyframes slide-in-ball {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-ball-in {
+  animation: slide-in-ball 340ms var(--ease-spring);
+}
+
+/* Panel & tab transition */
+@keyframes panel-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-enter {
+  animation: panel-enter 260ms var(--ease-smooth);
+}
+
+/* Chat message bubble glide */
+@keyframes chat-in-right {
+  0% { opacity: 0; transform: translateX(14px) scale(0.96); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes chat-in-left {
+  0% { opacity: 0; transform: translateX(-14px) scale(0.96); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.animate-chat-mine { animation: chat-in-right 250ms var(--ease-spring); }
+.animate-chat-peer { animation: chat-in-left 250ms var(--ease-spring); }
+
+/* Moderation alert shake */
+@keyframes alert-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+.animate-alert-shake { animation: alert-shake 360ms ease-in-out; }
+
+/* Shimmer & AI thinking dots */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer-bar {
+  background: linear-gradient(90deg, rgba(148,163,184,0.07) 25%, rgba(148,163,184,0.2) 50%, rgba(148,163,184,0.07) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
+.typing-dot:nth-child(1) { animation: dot-bounce 1.1s infinite ease-in-out 0s; }
+.typing-dot:nth-child(2) { animation: dot-bounce 1.1s infinite ease-in-out 0.16s; }
+.typing-dot:nth-child(3) { animation: dot-bounce 1.1s infinite ease-in-out 0.32s; }
+
+/* Voice waveform equalizer */
+@keyframes wave-bar {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+
+.wave-bar {
+  transform-origin: center;
+  animation: wave-bar 0.72s ease-in-out infinite;
+}
+.wave-bar:nth-child(2) { animation-delay: 0.12s; }
+.wave-bar:nth-child(3) { animation-delay: 0.24s; }
+.wave-bar:nth-child(4) { animation-delay: 0.36s; }
+.wave-bar:nth-child(5) { animation-delay: 0.18s; }
+
+/* SVG Bar Chart rising growth */
+@keyframes bar-grow {
+  0% { transform: scaleY(0); opacity: 0.2; }
+  100% { transform: scaleY(1); opacity: 0.94; }
+}
+
+.animate-bar-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: bar-grow 560ms var(--ease-spring) backwards;
+}
+
+/* Modal entrance */
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modal-in {
+  0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-backdrop-in { animation: backdrop-in 200ms ease-out; }
+.animate-modal-in { animation: modal-in 320ms var(--ease-spring); }
+
+/* Notification Toast pop + bottom countdown bar */
+@keyframes toast-pop {
+  0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.animate-toast-pop { animation: toast-pop 340ms var(--ease-spring); }
+.animate-toast-countdown {
+  transform-origin: left;
+  animation: toast-countdown 4200ms linear forwards;
+}
+
+/* Bell subtle ring when wicket alerts active */
+@keyframes bell-ring {
+  0%, 90%, 100% { transform: rotate(0deg); }
+  92% { transform: rotate(14deg); }
+  94% { transform: rotate(-12deg); }
+  96% { transform: rotate(8deg); }
+  98% { transform: rotate(-5deg); }
+}
+.animate-bell-subtle {
+  transform-origin: top center;
+  animation: bell-ring 5s ease-in-out infinite;
+}
+
+/* Leaderboard subtle shimmer entry */
+@keyframes lb-in {
+  0% { opacity: 0; transform: translateX(-8px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.animate-lb-in {
+  animation: lb-in 320ms var(--ease-smooth) backwards;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
